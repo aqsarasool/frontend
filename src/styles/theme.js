@@ -1,0 +1,67 @@
+export const theme = {
+  colors: {
+    primary:     '#6366f1',
+    primaryDark: '#4f46e5',
+    primarySoft: '#eef2ff',
+    danger:      '#ef4444',
+    dangerSoft:  '#fef2f2',
+    success:     '#22c55e',
+    successSoft: '#f0fdf4',
+    warning:     '#f59e0b',
+    warningSoft: '#fffbeb',
+    info:        '#3b82f6',
+    infoSoft:    '#eff6ff',
+    text:        '#0f172a',
+    textMuted:   '#64748b',
+    textLight:   '#94a3b8',
+    border:      '#e2e8f0',
+    borderHover: '#cbd5e1',
+    bg:          '#f8fafc',
+    bgCard:      '#ffffff',
+    bgHover:     '#f8faff',
+    navy:        '#1e1b4b',
+  },
+  radius: {
+    sm: '8px',
+    md: '12px',
+    lg: '16px',
+    xl: '20px',
+    full: '9999px',
+  },
+  shadow: {
+    sm:  '0 1px 2px rgba(0,0,0,0.05)',
+    md:  '0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)',
+    lg:  '0 4px 6px rgba(0,0,0,0.05), 0 10px 40px rgba(0,0,0,0.08)',
+    xl:  '0 20px 60px rgba(0,0,0,0.14)',
+    focus: '0 0 0 3px rgba(99,102,241,0.18)',
+  },
+  font: {
+    xs:  '0.72rem',
+    sm:  '0.83rem',
+    md:  '0.95rem',
+    lg:  '1.05rem',
+    xl:  '1.25rem',
+    xxl: '1.5rem',
+  },
+};
+
+export const roleConfig = {
+  admin: {
+    label: 'Admin',
+    bg:    '#fdf2f8',
+    color: '#9d174d',
+    dot:   '#ec4899',
+  },
+  teacher: {
+    label: 'Faculty',
+    bg:    '#eef2ff',
+    color: '#3730a3',
+    dot:   '#6366f1',
+  },
+  student: {
+    label: 'Student',
+    bg:    '#f0fdf4',
+    color: '#14532d',
+    dot:   '#22c55e',
+  },
+};
