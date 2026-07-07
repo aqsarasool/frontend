@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import API from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import AIChatWidget from '../../components/AIChatWidget';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
@@ -14,6 +15,11 @@ const AdminDashboard = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', username: '', employeeId: '', phone: '', departmentId: '', role: 'employee', status: 'pending', employeeStatus: 'active' });
+  const [editEmployee, setEditEmployee] = useState(null);
+  const [editForm, setEditForm] = useState({ firstName: '', lastName: '', email: '', username: '', employeeId: '', phone: '', departmentId: '', role: 'employee', status: 'pending', employeeStatus: 'active' });
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalError, setModalError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const loadData = React.useCallback(async () => {
     try {
@@ -51,16 +57,6 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleApprove = async (employeeId) => {
-    try {
-      await API.post(`/onboarding/${employeeId}/approve`);
-      showToast('Onboarding approved', 'success');
-      loadData();
-    } catch (error) {
-      showToast('Approval failed', 'error');
-    }
-  };
-
   const handleStatusChange = async (employeeId, employeeStatus) => {
     try {
       await API.patch(`/employees/${employeeId}/status`, { employeeStatus });
@@ -71,7 +67,72 @@ const AdminDashboard = () => {
     }
   };
 
-  const isOnboardingComplete = (employee) => ['approved', 'rejected'].includes(employee.onboardingStatus);
+  const openEditModal = (employee) => {
+    setEditEmployee(employee);
+    setEditForm({
+      firstName: employee.firstName || '',
+      lastName: employee.lastName || '',
+      email: employee.email || '',
+      username: employee.username || '',
+      employeeId: employee.employeeId || '',
+      phone: employee.phone || '',
+      departmentId: employee.departmentId || '',
+      role: employee.role || 'employee',
+      status: employee.status || 'pending',
+      employeeStatus: employee.employeeStatus || 'active',
+    });
+    setModalError('');
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditEmployee(null);
+    setModalError('');
+  };
+
+  const handleSaveEmployee = async () => {
+    if (!editForm.firstName.trim() || !editForm.lastName.trim() || !editForm.email.trim() || !editForm.username.trim() || !editForm.employeeId.trim()) {
+      setModalError('First name, last name, email, username and employee ID are required.');
+      return;
+    }
+
+    setSaving(true);
+    setModalError('');
+    try {
+      await API.put(`/employees/${editEmployee.id}`, {
+        firstName: editForm.firstName,
+        lastName: editForm.lastName,
+        email: editForm.email,
+        username: editForm.username,
+        employeeId: editForm.employeeId,
+        phone: editForm.phone,
+        departmentId: Number(editForm.departmentId) || null,
+        role: editForm.role,
+        status: editForm.status,
+        employeeStatus: editForm.employeeStatus,
+      });
+      showToast('Employee updated.', 'success');
+      closeModal();
+      loadData();
+    } catch (error) {
+      setModalError(error.response?.data?.message || 'Could not update employee.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteEmployee = async (employee) => {
+    if (!window.confirm(`Delete ${employee.fullName}?`)) return;
+    try {
+      await API.delete(`/employees/${employee.id}`);
+      showToast(`${employee.fullName} deleted.`, 'warning');
+      loadData();
+    } catch (error) {
+      showToast('Could not delete employee.', 'error');
+    }
+  };
+
   const userStatusLabel = (employee) => employee.onboardingStatus ? employee.onboardingStatus : 'not started';
   const getToggleLabel = (employee) => (employee.employeeStatus === 'inactive' ? 'Activate' : 'Deactivate');
   const getOnboardingBadgeStyle = (status) => {
@@ -130,6 +191,7 @@ const AdminDashboard = () => {
             <select style={styles.input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
               <option value="employee">Employee</option>
               <option value="admin">Admin</option>
+              <option value="reviewer">Reviewer</option>
             </select>
             <select style={styles.input} value={form.employeeStatus} onChange={(e) => setForm({ ...form, employeeStatus: e.target.value })}>
               <option value="active">Active</option>
@@ -137,6 +199,11 @@ const AdminDashboard = () => {
             </select>
             <button style={styles.button} type="submit">Create employee</button>
           </form>
+        </section>
+
+        <section style={styles.section}>
+          <h3>AI assistant</h3>
+          <AIChatWidget title="Admin AI Assistant" />
         </section>
 
         <section style={styles.section}>
@@ -182,18 +249,14 @@ const AdminDashboard = () => {
                     <td style={styles.tableCell}>{employee.username}</td>
                     <td style={styles.tableCell}>
                       <div style={styles.actions}>
-                        {!isOnboardingComplete(employee) && (
-                          <button style={styles.smallButton} onClick={() => handleApprove(employee.id)}>Approve</button>
-                        )}
                         <button
                           style={employee.employeeStatus === 'inactive' ? styles.smallButton : styles.smallButtonSecondary}
                           onClick={() => handleStatusChange(employee.id, employee.employeeStatus === 'inactive' ? 'active' : 'inactive')}
                         >
                           {getToggleLabel(employee)}
                         </button>
-                        {isOnboardingComplete(employee) && (
-                          <span style={styles.completedBadge}>{userStatusLabel(employee)}</span>
-                        )}
+                        <button style={styles.smallButtonInfo} onClick={() => openEditModal(employee)}>Edit</button>
+                        <button style={styles.smallButtonDanger} onClick={() => handleDeleteEmployee(employee)}>Delete</button>
                       </div>
                     </td>
                   </tr>
@@ -203,6 +266,50 @@ const AdminDashboard = () => {
           </div>
         </section>
       </main>
+
+      {modalOpen && (
+        <div style={styles.modalOverlay} onClick={(e) => e.target === e.currentTarget && closeModal()}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <h3 style={styles.modalTitle}>Edit employee</h3>
+              <button style={styles.modalClose} onClick={closeModal} aria-label="Close">✕</button>
+            </div>
+            {modalError && <div style={styles.modalError}>{modalError}</div>}
+            <div style={styles.modalBody}>
+              <div style={styles.formGrid}>
+                <input style={styles.input} placeholder="First name" value={editForm.firstName} onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })} />
+                <input style={styles.input} placeholder="Last name" value={editForm.lastName} onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })} />
+                <input style={styles.input} placeholder="Email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} />
+                <input style={styles.input} placeholder="Username" value={editForm.username} onChange={(e) => setEditForm({ ...editForm, username: e.target.value })} />
+                <input style={styles.input} placeholder="Employee ID" value={editForm.employeeId} onChange={(e) => setEditForm({ ...editForm, employeeId: e.target.value })} />
+                <input style={styles.input} placeholder="Phone" value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} />
+                <select style={styles.input} value={editForm.departmentId} onChange={(e) => setEditForm({ ...editForm, departmentId: e.target.value })}>
+                  <option value="">Select department</option>
+                  {departments.map((department) => <option key={department.id} value={department.id}>{department.department_name}</option>)}
+                </select>
+                <select style={styles.input} value={editForm.role} onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}>
+                  <option value="employee">Employee</option>
+                  <option value="admin">Admin</option>
+                  <option value="reviewer">Reviewer</option>
+                </select>
+                <select style={styles.input} value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}>
+                  <option value="pending">Pending</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+                <select style={styles.input} value={editForm.employeeStatus} onChange={(e) => setEditForm({ ...editForm, employeeStatus: e.target.value })}>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div style={styles.modalFooter}>
+              <button style={styles.button} onClick={handleSaveEmployee} disabled={saving}>{saving ? 'Saving...' : 'Save changes'}</button>
+              <button style={styles.smallButtonSecondary} onClick={closeModal}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -232,6 +339,17 @@ const styles = {
   statusBadgeActive: { display: 'inline-flex', alignItems: 'center', background: '#dcfce7', color: '#166534', borderRadius: '999px', padding: '0.35rem 0.75rem', fontSize: '0.82rem', fontWeight: 700, textTransform: 'capitalize' },
   statusBadgeInactive: { display: 'inline-flex', alignItems: 'center', background: '#fee2e2', color: '#b91c1c', borderRadius: '999px', padding: '0.35rem 0.75rem', fontSize: '0.82rem', fontWeight: 700, textTransform: 'capitalize' },
   completedBadge: { display: 'inline-flex', alignItems: 'center', background: '#e2e8f0', color: '#334155', borderRadius: '999px', padding: '0.35rem 0.75rem', fontSize: '0.82rem', fontWeight: 700, textTransform: 'capitalize' },
+  smallButtonInfo: { background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '8px', padding: '0.45rem 0.75rem', cursor: 'pointer' },
+  smallButtonDanger: { background: '#dc2626', color: 'white', border: 'none', borderRadius: '8px', padding: '0.45rem 0.75rem', cursor: 'pointer' },
+  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(15,23,42,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' },
+  modalContent: { backgroundColor: '#fff', borderRadius: '18px', width: '100%', maxWidth: '760px', boxShadow: '0 30px 80px rgba(15,23,42,0.16)', maxHeight: '90vh', overflowY: 'auto' },
+  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.3rem 1.5rem', borderBottom: '1px solid #e2e8f0' },
+  modalTitle: { margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#111827' },
+  modalClose: { background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: '1rem' },
+  modalError: { backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: '#991b1b', padding: '0.9rem 1rem', borderRadius: '14px', margin: '1rem 1.5rem 0', fontSize: '0.92rem' },
+  modalBody: { padding: '1.25rem 1.5rem 0' },
+  formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.85rem' },
+  modalFooter: { display: 'flex', gap: '0.75rem', padding: '1.25rem 1.5rem 1.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' },
   toolbar: { display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap' },
   actions: { display: 'flex', gap: '0.35rem', flexWrap: 'wrap' },
 };

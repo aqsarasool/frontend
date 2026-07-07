@@ -39,6 +39,7 @@ const Unauthorized = () => {
 
   const goToDashboard = () => {
     if (user?.role === 'admin') navigate('/admin');
+    else if (user?.role === 'reviewer') navigate('/reviewer');
     else if (user?.role === 'employee') navigate('/employee');
     else navigate('/login');
   };

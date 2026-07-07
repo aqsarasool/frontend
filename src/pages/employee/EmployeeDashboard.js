@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import API from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import AIChatWidget from '../../components/AIChatWidget';
 
 const EmployeeDashboard = () => {
   const { user, logout } = useAuth();
@@ -79,6 +80,7 @@ const EmployeeDashboard = () => {
         <section style={styles.card}><h3>Change password</h3><form onSubmit={changePassword} style={styles.form}><input style={styles.input} type="password" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} placeholder="Current password" /><input style={styles.input} type="password" value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} placeholder="New password" /><button style={styles.button} type="submit">Change password</button></form></section>
         <section style={styles.card}><h3>Tasks</h3>{tasks.map(task => <div key={task.id} style={styles.taskRow}><span>{task.title}</span><button style={styles.button} onClick={() => completeTask(task.id)}>{task.completed ? 'Completed' : 'Complete'}</button></div>)}</section>
         <section style={styles.card}><h3>Documents</h3>{documents.map(doc => <div key={doc.id}>{doc.document_name}</div>)}</section>
+        <section style={styles.card}><h3>AI assistant</h3><AIChatWidget title="Employee AI Assistant" /></section>
       </main>
     </div>
   );

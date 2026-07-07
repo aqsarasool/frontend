@@ -40,6 +40,21 @@ const Navbar = () => {
             {user.name}
           </span>
           <button
+            onClick={() => navigate('/chat')}
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              color: 'rgba(255,255,255,0.75)',
+              padding: '0.4rem 0.9rem',
+              borderRadius: theme.radius.full,
+              fontSize: theme.font.sm,
+              fontWeight: '500',
+              cursor: 'pointer',
+            }}
+          >
+            AI Chat
+          </button>
+          <button
             onClick={handleLogout}
             style={{
               backgroundColor: 'rgba(255,255,255,0.08)',

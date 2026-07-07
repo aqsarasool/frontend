@@ -91,6 +91,7 @@ const Login = () => {
       login(res.data.user, res.data.token);
       const role = res.data.user.role;
       if (role === 'admin') navigate('/admin');
+      else if (role === 'reviewer') navigate('/reviewer');
       else navigate('/employee');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Try again.');

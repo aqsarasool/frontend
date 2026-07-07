@@ -6,6 +6,7 @@ import { theme } from '../../styles/theme';
 import { SkeletonCard } from '../../components/SkeletonRow';
 import EmptyState from '../../components/ui/EmptyState';
 import ActionButton from '../../components/ActionButton';
+import AIChatWidget from '../../components/AIChatWidget';
 
 const TeacherDashboard = () => {
   const [courses, setCourses]             = useState([]);
@@ -42,6 +43,8 @@ const TeacherDashboard = () => {
             Manage materials, assignments and students
           </div>
         </div>
+
+        <AIChatWidget title="Faculty AI Assistant" />
 
         {loading ? (
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))', gap:'1.25rem' }}>

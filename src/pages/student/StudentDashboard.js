@@ -3,6 +3,7 @@ import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import ActionButton from '../../components/ActionButton';
+import AIChatWidget from '../../components/AIChatWidget';
 import { SkeletonCard } from '../../components/SkeletonRow';
 import CourseDetail from '../course/CourseDetail';
 import { theme } from '../../styles/theme';
@@ -184,6 +185,8 @@ const StudentDashboard = () => {
             </div>
           </>
         )}
+
+        <AIChatWidget title="Student AI Assistant" />
 
         {/* ── My Courses tab ──────────────────────────────────────────────── */}
         {activeTab === 'my' && (
